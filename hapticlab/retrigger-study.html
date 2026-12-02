@@ -1,0 +1,999 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Apple Watch Haptic Retrigger Study | HapticLab</title>
+
+  <meta name="description"
+        content="An empirical study of native Apple Watch WatchKit haptic retrigger behavior, conducted during the development of HapticLab by Kangas Works.">
+
+  <link rel="canonical"
+        href="https://dkangas.com/hapticlab/retrigger-study.html">
+
+  <!-- HapticLab Product Styling -->
+  <link rel="stylesheet" href="/hapticlab/style.css">
+
+  <!-- Kangas Works Analytics Consent -->
+  <link rel="stylesheet" href="/consent.css">
+  <script src="/consent.js" defer></script>
+
+  <style>
+
+    .study-content {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 64px 0;
+    }
+
+    .study-content h1 {
+      font-size: clamp(32px, 5vw, 52px);
+      letter-spacing: -1px;
+      line-height: 1.15;
+    }
+
+    .study-content h2 {
+      margin-bottom: 20px;
+    }
+
+    .study-content section {
+      padding: 42px 0;
+    }
+
+    .study-meta {
+      color: var(--muted);
+      font-size: 14px;
+      margin: 20px 0 30px;
+    }
+
+    .study-lead {
+      font-size: 19px;
+      color: var(--muted);
+      max-width: 720px;
+    }
+
+    .technical-note {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--cyan);
+      border-radius: 4px;
+      padding: 20px 24px;
+      margin: 28px 0;
+    }
+
+    .technical-note.warning {
+      border-left-color: var(--pink);
+    }
+
+    .technical-note p {
+      margin: 8px 0;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      margin: 24px 0;
+    }
+
+    .study-table {
+      width: 100%;
+      min-width: 690px;
+      border-collapse: collapse;
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .study-table th {
+      background: var(--graphite);
+      color: #f1f2f3;
+      text-align: left;
+      font-size: 12px;
+      letter-spacing: 0.4px;
+      padding: 14px 12px;
+    }
+
+    .study-table td {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .study-table tr:nth-child(even) {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .study-table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .study-table td:first-child,
+    .study-table td:last-child {
+      font-weight: 600;
+    }
+
+    .figure-caption {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 16px;
+    }
+
+    .occupancy-chart {
+      padding: 24px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      margin: 24px 0;
+    }
+
+    .chart-row {
+      display: grid;
+      grid-template-columns: 120px minmax(0, 1fr) 65px;
+      align-items: center;
+      gap: 14px;
+      margin: 14px 0;
+      font-size: 14px;
+    }
+
+    .chart-track {
+      height: 18px;
+      background: rgba(48, 52, 55, 0.12);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .chart-bar {
+      height: 100%;
+      background: var(--cyan);
+      border-radius: 2px;
+    }
+
+    .chart-row:nth-child(even) .chart-bar {
+      background: var(--pink);
+    }
+
+    .chart-value {
+      text-align: right;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timeline-example {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 24px;
+      margin: 28px 0;
+    }
+
+    .timeline-example svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .study-content li {
+      margin-bottom: 12px;
+    }
+
+    .study-end {
+      padding-top: 32px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    @media (max-width: 650px) {
+
+      .study-content {
+        padding: 44px 0;
+      }
+
+      .study-content section {
+        padding: 32px 0;
+      }
+
+      .occupancy-chart {
+        padding: 16px;
+      }
+
+      .chart-row {
+        grid-template-columns: 95px minmax(0, 1fr) 54px;
+        gap: 8px;
+        font-size: 12px;
+      }
+
+      .technical-note,
+      .timeline-example {
+        padding: 16px;
+      }
+
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+  <header>
+    <div class="container header-inner">
+
+      <a class="brand" href="/">KANGAS WORKS</a>
+
+      <nav aria-label="Main navigation">
+        <a href="/hapticlab/">HapticLab</a>
+        <a href="/hapticlab/#features">Features</a>
+        <a href="/hapticlab/#support">Support</a>
+      </nav>
+
+    </div>
+  </header>
+
+  <main class="container">
+
+    <article class="study-content">
+
+      <!-- Study Introduction -->
+
+      <div class="eyebrow">
+        HapticLab / Technical Note 001
+      </div>
+
+      <h1>Apple Watch Haptic Retrigger Study</h1>
+
+      <p class="study-lead">
+        An empirical investigation of native WatchKit
+        haptic retrigger behavior and its implications
+        for visual haptic sequence composition.
+      </p>
+
+      <div class="study-meta">
+        Original study: August 21, 2026<br>
+        Published: December 2, 2026<br>
+        Kangas Works &middot; HapticLab Development<br>
+        Apple Watch Series 10 &middot; watchOS 26.6
+      </div>
+
+      <hr class="accent-line">
+
+      <!-- Purpose -->
+
+      <section id="purpose">
+
+        <h2>01 / Purpose</h2>
+
+        <p>
+          During the development of HapticLab, a practical
+          question emerged: how closely can native
+          Apple Watch haptic events be scheduled before
+          subsequent events become unreliable?
+        </p>
+
+        <p>
+          The purpose of this study was to measure the
+          earliest reliable retrigger timing of the nine
+          predefined Apple Watch WatchKit haptics so
+          HapticLab could visualize the effective time
+          each haptic occupies on its 0&ndash;2000 ms
+          composition timeline.
+        </p>
+
+        <div class="technical-note warning">
+
+          <strong>Important distinction</strong>
+
+          <p>
+            These are observed practical retrigger
+            thresholds from interactive testing, not
+            Apple-published haptic durations.
+          </p>
+
+          <p>
+            Actual behavior may vary by Apple Watch
+            model, watchOS version, watch fit,
+            and individual perception.
+          </p>
+
+        </div>
+
+      </section>
+
+      <!-- Methodology -->
+
+      <section id="method">
+
+        <h2>02 / Method</h2>
+
+        <ol>
+
+          <li>
+            Four identical haptic events were placed
+            on the HapticLab composition timeline.
+          </li>
+
+          <li>
+            The first event was fixed at 0 ms.
+          </li>
+
+          <li>
+            Events two through four were moved earlier
+            in 25 ms increments until the earliest
+            reliably perceived firing point was found.
+          </li>
+
+          <li>
+            Testing was performed by physically feeling
+            the sequence on the Apple Watch using
+            Watch-local sequence timing.
+          </li>
+
+          <li>
+            Ambiguous thresholds were recorded as
+            approximate values or ranges rather than
+            forcing false precision.
+          </li>
+
+        </ol>
+
+        <dl class="specifications">
+
+          <dt>Test Hardware</dt>
+          <dd>Apple Watch Series 10</dd>
+
+          <dt>Operating System</dt>
+          <dd>watchOS 26.6</dd>
+
+          <dt>Composition Timeline</dt>
+          <dd>0&ndash;2000 milliseconds</dd>
+
+          <dt>Adjustment Resolution</dt>
+          <dd>25 milliseconds</dd>
+
+          <dt>Evaluation Method</dt>
+          <dd>Subjective, on-wrist perception</dd>
+
+        </dl>
+
+      </section>
+
+      <hr class="accent-line">
+
+      <!-- Original Observations -->
+
+      <section id="observations">
+
+        <h2>03 / Observed Onset Data</h2>
+
+        <p>
+          The following table preserves the original
+          observed event onset positions, calculated
+          gaps, and provisional occupancy estimates.
+          All timing values are expressed in milliseconds.
+        </p>
+
+        <div class="table-wrapper">
+
+          <table class="study-table"
+                 aria-label="Observed haptic onset data in milliseconds">
+
+            <thead>
+              <tr>
+                <th scope="col">Haptic</th>
+                <th scope="col">#1</th>
+                <th scope="col">#2</th>
+                <th scope="col">#3</th>
+                <th scope="col">#4</th>
+                <th scope="col">Observed Gaps</th>
+                <th scope="col">Occupancy</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              <tr>
+                <td>Retry</td>
+                <td>0</td>
+                <td>275</td>
+                <td>650</td>
+                <td>1000</td>
+                <td>275 / 375 / 350</td>
+                <td>~375</td>
+              </tr>
+
+              <tr>
+                <td>Notification</td>
+                <td>0</td>
+                <td>650</td>
+                <td>1400</td>
+                <td>&mdash;</td>
+                <td>650 / 750 / &mdash;</td>
+                <td>~750</td>
+              </tr>
+
+              <tr>
+                <td>Success</td>
+                <td>0</td>
+                <td>250</td>
+                <td>575</td>
+                <td>875</td>
+                <td>250 / 325 / 300</td>
+                <td>~325</td>
+              </tr>
+
+              <tr>
+                <td>Failure</td>
+                <td>0</td>
+                <td>275</td>
+                <td>650</td>
+                <td>1025</td>
+                <td>275 / 375 / 375</td>
+                <td>~375</td>
+              </tr>
+
+              <tr>
+                <td>Direction Up</td>
+                <td>0</td>
+                <td>125</td>
+                <td>225</td>
+                <td>325</td>
+                <td>125 / 100 / 100</td>
+                <td>~125</td>
+              </tr>
+
+              <tr>
+                <td>Direction Down</td>
+                <td>0</td>
+                <td>125</td>
+                <td>225</td>
+                <td>325&ndash;350</td>
+                <td>125 / 100 / 100&ndash;125</td>
+                <td>~125</td>
+              </tr>
+
+              <tr>
+                <td>Start</td>
+                <td>0</td>
+                <td>75</td>
+                <td>150</td>
+                <td>~225</td>
+                <td>75 / 75 / ~75</td>
+                <td>~75</td>
+              </tr>
+
+              <tr>
+                <td>Stop</td>
+                <td>0</td>
+                <td>375</td>
+                <td>800</td>
+                <td>1250</td>
+                <td>375 / 425 / 450</td>
+                <td>~450</td>
+              </tr>
+
+              <tr>
+                <td>Click</td>
+                <td>0</td>
+                <td>75</td>
+                <td>125</td>
+                <td>200</td>
+                <td>75 / 50 / 75</td>
+                <td>~75</td>
+              </tr>
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+        <p class="figure-caption">
+          Table 1. Original empirical onset observations.
+          Approximate values and ranges are preserved.
+          A dash indicates that no fourth event was
+          recorded in the original dataset.
+        </p>
+
+      </section>
+
+      <!-- Occupancy Visualization -->
+
+      <section id="occupancy">
+
+        <h2>04 / Provisional Timeline Occupancy</h2>
+
+        <p>
+          Conservative occupancy estimates were selected
+          from the observed retrigger gaps and rounded
+          to HapticLab's existing 25 ms timing grid.
+        </p>
+
+        <div class="occupancy-chart"
+             role="group"
+             aria-label="Provisional haptic occupancy estimates">
+
+          <div class="chart-row">
+            <span>Start</span>
+            <div class="chart-track">
+              <div class="chart-bar" style="width:10%"></div>
+            </div>
+            <span class="chart-value">75 ms</span>
+          </div>
+
+          <div class="chart-row">
+            <span>Click</span>
+            <div class="chart-track">
+              <div class="chart-bar" style="width:10%"></div>
+            </div>
+            <span class="chart-value">75 ms</span>
+          </div>
+
+          <div class="chart-row">
+            <span>Direction Up</span>
+            <div class="chart-track">
+              <div class="chart-bar" style="width:16.667%"></div>
+            </div>
+            <span class="chart-value">125 ms</span>
+          </div>
+
+          <div class="chart-row">
+            <span>Direction Down</span>
+            <div class="chart-track">
+              <div class="chart-bar" style="width:16.667%"></div>
+            </div>
+            <span class="chart-value">125 ms</span>
+          </div>
+
+          <div class="chart-row">
+            <span>Success</span>
+            <div class="chart-track">
+              <div class="chart-bar" style="width:43.333%"></div>
+            </div>
+            <span class="chart-value">325 ms</span>
+          </div>
+
+          <div class="chart-row">
+            <span>Retry</span>
+            <div class="chart-track">
+              <div class="chart-bar" style="width:50%"></div>
+            </div>
+            <span class="chart-value">375 ms</span>
+          </div>
+
+          <div class="chart-row">
+            <span>Failure</span>
+            <div class="chart-track">
+              <div class="chart-bar" style="width:50%"></div>
+            </div>
+            <span class="chart-value">375 ms</span>
+          </div>
+
+          <div class="chart-row">
+            <span>Stop</span>
+            <div class="chart-track">
+              <div class="chart-bar" style="width:60%"></div>
+            </div>
+            <span class="chart-value">450 ms</span>
+          </div>
+
+          <div class="chart-row">
+            <span>Notification</span>
+            <div class="chart-track">
+              <div class="chart-bar" style="width:100%"></div>
+            </div>
+            <span class="chart-value">750 ms</span>
+          </div>
+
+        </div>
+
+        <p class="figure-caption">
+          Figure 1. Provisional timeline occupancy
+          estimates derived from the observed retrigger
+          gaps. These are visualization parameters,
+          not guaranteed playback durations or official
+          Apple specifications.
+        </p>
+
+      </section>
+
+      <!-- Interpretation -->
+
+      <section id="interpretation">
+
+        <h2>05 / Working Interpretation</h2>
+
+        <p>
+          Under the conditions of this study, the
+          Apple Watch haptic engine appeared to behave
+          as a single occupied playback resource.
+        </p>
+
+        <p>
+          When a subsequent event was scheduled before
+          an earlier haptic had cleared the engine,
+          the later event appeared to be ignored
+          rather than clipping or interrupting the
+          active haptic.
+        </p>
+
+        <p>
+          The practical retrigger threshold therefore
+          matters to sequence design, even though
+          it is not necessarily equivalent to the
+          subjective duration of the sensation.
+        </p>
+
+        <div class="technical-note">
+
+          <strong>Working hypothesis, not a hardware specification</strong>
+
+          <p>
+            This interpretation describes behavior
+            observed during interactive testing.
+            It does not establish the internal
+            architecture or scheduling mechanism
+            of Apple's haptic engine.
+          </p>
+
+        </div>
+
+      </section>
+
+      <hr class="accent-line">
+
+      <!-- Product Design Implications -->
+
+      <section id="implementation">
+
+        <div class="eyebrow">
+          From Observation to Implementation
+        </div>
+
+        <h2>06 / HapticLab Design Implications</h2>
+
+        <p>
+          The original HapticLab timeline represented
+          haptic events using single-point onset
+          indicators.
+        </p>
+
+        <p>
+          The study identified an opportunity to replace
+          those indicators with duration-aware visual
+          representations of estimated timeline occupancy.
+        </p>
+
+        <p>
+          The leading edge continues to identify the
+          scheduled event onset, while the visual span
+          represents the approximate time that the
+          haptic is expected to occupy.
+        </p>
+
+        <p>
+          This approach makes potential collisions
+          visible during composition without requiring
+          a separate warning label.
+        </p>
+
+        <div class="timeline-example">
+
+          <h3>Illustrative Sequence Collision</h3>
+
+          <svg viewBox="0 0 640 245"
+               role="img"
+               aria-labelledby="timeline-title timeline-desc"
+               xmlns="http://www.w3.org/2000/svg">
+
+            <title id="timeline-title">
+              Example of overlapping haptic events
+            </title>
+
+            <desc id="timeline-desc">
+              A Failure event begins at 500 milliseconds
+              and has an estimated occupancy of 375
+              milliseconds, ending at 875 milliseconds.
+              A second event begins at 700 milliseconds,
+              inside the estimated occupied region.
+            </desc>
+
+            <!-- Timeline grid -->
+
+            <g stroke="#a0a5a9" stroke-width="1">
+
+              <line x1="40" y1="38" x2="40" y2="200"/>
+              <line x1="180" y1="38" x2="180" y2="200"/>
+              <line x1="320" y1="38" x2="320" y2="200"/>
+              <line x1="460" y1="38" x2="460" y2="200"/>
+              <line x1="600" y1="38" x2="600" y2="200"/>
+
+            </g>
+
+            <!-- Timeline labels -->
+
+            <g fill="#50565b"
+               font-size="12"
+               text-anchor="middle">
+
+              <text x="40" y="222">0</text>
+              <text x="180" y="222">250</text>
+              <text x="320" y="222">500</text>
+              <text x="460" y="222">750</text>
+              <text x="600" y="222">1000 ms</text>
+
+            </g>
+
+            <!-- Failure occupancy: 500–875 ms -->
+
+            <rect x="320" y="65"
+                  width="210" height="48"
+                  rx="4"
+                  fill="#48b9cc"
+                  opacity="0.8"/>
+
+            <text x="425" y="85"
+                  font-size="13"
+                  font-weight="600"
+                  text-anchor="middle"
+                  fill="#25292c">
+              Failure
+            </text>
+
+            <text x="425" y="102"
+                  font-size="11"
+                  text-anchor="middle"
+                  fill="#25292c">
+              375 ms occupancy
+            </text>
+
+            <!-- Estimated end -->
+
+            <line x1="530" y1="53"
+                  x2="530" y2="190"
+                  stroke="#50565b"
+                  stroke-dasharray="4 4"/>
+
+            <text x="530" y="45"
+                  font-size="12"
+                  text-anchor="middle"
+                  fill="#50565b">
+              875 ms
+            </text>
+
+            <!-- Second event onset at 700 ms -->
+
+            <line x1="432" y1="113"
+                  x2="432" y2="173"
+                  stroke="#d77da9"
+                  stroke-width="3"/>
+
+            <circle cx="432" cy="137"
+                    r="7"
+                    fill="#d77da9"
+                    stroke="#303437"
+                    stroke-width="1"/>
+
+            <text x="432" y="187"
+                  font-size="12"
+                  font-weight="600"
+                  text-anchor="middle"
+                  fill="#303437">
+              Second event: 700 ms
+            </text>
+
+          </svg>
+
+          <p class="figure-caption">
+            Figure 2. A Failure event scheduled at
+            500 ms occupies an estimated region from
+            500 to 875 ms. A subsequent event scheduled
+            at 700 ms falls within that region and may
+            not fire as intended.
+          </p>
+
+        </div>
+
+        <p>
+          By incorporating these empirical occupancy
+          estimates into the composition interface,
+          HapticLab provides developers with a visual
+          reference for evaluating potential timing
+          conflicts before experiencing the sequence
+          on their Apple Watch.
+        </p>
+
+        <p>
+          The visualization remains a design aid.
+          Physical playback is the final means of
+          evaluating the resulting tactile experience.
+        </p>
+
+      </section>
+
+      <!-- Limitations and Future Validation -->
+
+      <section id="validation">
+
+        <h2>07 / Limitations and Future Validation</h2>
+
+        <p>
+          This initial dataset represents empirical
+          observations from a single Apple Watch model
+          and watchOS release.
+        </p>
+
+        <p>
+          Evaluation was based on perceived physical
+          haptic playback rather than instrumented
+          measurement of the Taptic Engine.
+        </p>
+
+        <p>
+          The original study identified the following
+          opportunities for further validation:
+        </p>
+
+        <ul>
+
+          <li>
+            Repeat the haptic catalog on additional
+            Apple Watch models or watchOS releases
+            to evaluate potential hardware and
+            software dependencies.
+          </li>
+
+          <li>
+            Repeat borderline trials for ambiguous
+            short haptics and preserve observed
+            ranges where appropriate.
+          </li>
+
+          <li>
+            Explore a future HapticLab diagnostic
+            mode capable of automating retrigger
+            sweeps and recording observed thresholds.
+          </li>
+
+        </ul>
+
+        <p>
+          These items represent potential future
+          research, not completed validation or
+          committed product features.
+        </p>
+
+      </section>
+
+      <!-- Developer Reference -->
+
+      <section id="reference">
+
+        <h2>08 / Developer Reference</h2>
+
+        <div class="technical-note">
+
+          <strong>Observed Minimum Reliable Retrigger Spacing</strong>
+
+          <p>
+            These values were measured empirically
+            using HapticLab and an Apple Watch.
+            They are not official Apple duration
+            specifications.
+          </p>
+
+          <p>
+            Actual behavior may vary by hardware,
+            watchOS release, watch fit, and perception.
+          </p>
+
+        </div>
+
+        <p>
+          Developers should use these observations
+          as a starting point for experimentation
+          and validate their own haptic sequences
+          on physical hardware.
+        </p>
+
+        <p>
+          For official framework documentation, see
+          <a class="text-link"
+             href="https://developer.apple.com/documentation/watchkit/wkhaptictype">
+            Apple's WKHapticType documentation
+          </a>.
+        </p>
+
+      </section>
+
+      <!-- Publication Record -->
+
+      <section id="publication">
+
+        <h2>09 / Publication Record</h2>
+
+        <dl class="specifications">
+
+          <dt>Reference</dt>
+          <dd>HapticLab Technical Note 001</dd>
+
+          <dt>Original Study Date</dt>
+          <dd>August 21, 2026</dd>
+
+          <dt>Initial Web Publication</dt>
+          <dd>December 2, 2026</dd>
+
+          <dt>Revision</dt>
+          <dd>1.0</dd>
+
+          <dt>Publisher</dt>
+          <dd>Kangas Works</dd>
+
+          <dt>Classification</dt>
+          <dd>Empirical development study</dd>
+
+        </dl>
+
+        <p>
+          This publication preserves the original
+          development dataset and working interpretation.
+          Additional validation, if conducted, will
+          be documented in subsequent revisions or
+          companion technical notes.
+        </p>
+
+      </section>
+
+      <hr class="accent-line">
+
+      <div class="study-end">
+
+        <p>
+          HapticLab: Haptic Composer<br>
+          An independent developer tool by Kangas Works.
+        </p>
+
+        <p>
+          <strong>Feel first, code second.</strong>
+        </p>
+
+        <p style="margin-top:30px;">
+          <a class="text-link" href="/hapticlab/">
+            &larr; Back to HapticLab
+          </a>
+        </p>
+
+      </div>
+
+    </article>
+
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+
+      <span>&copy; 2026 Kangas Works</span>
+
+      <span>Independent software. Thoughtfully built.</span>
+
+      <div class="kw-privacy-links">
+
+        <a href="/hapticlab/privacy.html">
+          App Privacy Policy
+        </a>
+
+        <a href="/privacy.html">
+          Privacy &amp; Analytics
+        </a>
+
+        <button type="button" data-cookie-options>
+          Cookie Options
+        </button>
+
+      </div>
+
+    </div>
+  </footer>
+
+</body>
+</html>
