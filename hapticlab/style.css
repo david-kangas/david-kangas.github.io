@@ -420,7 +420,18 @@ footer a {
   margin-top: 24px;
   border-radius: 6px;
 }
+/* Workbench Card Alignment */
 
+#features .workflow-card {
+  display: flex;
+  flex-direction: column;
+}
+
+#features .workbench-image {
+  margin-top: auto;
+  padding-top: 24px;
+  box-sizing: content-box;
+}
 /* Responsive Product Imagery */
 
 @media (max-width: 600px) {
