@@ -385,4 +385,58 @@ footer a {
   .legal-content {
     padding: 44px 0;
   }
+  /* Hero Product Identity */
+
+.hero-product-identity {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.hero-app-icon {
+  width: 96px;
+  height: 96px;
+  border-radius: 22%;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.hero-product-name h1 {
+  margin: 0;
+}
+
+.hero-product-name .product-subtitle {
+  margin: 0;
+}
+
+/* Workbench Feature Images */
+
+.workbench-image {
+  display: block;
+  width: 100%;
+  height: 340px;
+  object-fit: contain;
+  margin-top: 24px;
+  border-radius: 6px;
+}
+
+/* Responsive Product Imagery */
+
+@media (max-width: 600px) {
+
+  .hero-product-identity {
+    gap: 16px;
+  }
+
+  .hero-app-icon {
+    width: 72px;
+    height: 72px;
+  }
+
+  .workbench-image {
+    height: 320px;
+  }
+
+}
 }
