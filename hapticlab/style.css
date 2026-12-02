@@ -1,0 +1,381 @@
+
+:root {
+  --aluminum: #c6c9cb;
+  --graphite: #303437;
+  --text: #25292c;
+  --muted: #50565b;
+  --cyan: #48b9cc;
+  --pink: #d77da9;
+  --border: #a0a5a9;
+  --panel: rgba(255, 255, 255, 0.24);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: -apple-system, BlinkMacSystemFont,
+               "Segoe UI", Arial, sans-serif;
+  color: var(--text);
+  line-height: 1.65;
+
+  /* Brushed aluminum */
+  background-color: var(--aluminum);
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.10) 0px,
+      rgba(255, 255, 255, 0.10) 1px,
+      rgba(0, 0, 0, 0.025) 1px,
+      rgba(0, 0, 0, 0.025) 3px
+    ),
+    linear-gradient(
+      110deg,
+      #d8dadc 0%,
+      #bfc3c6 25%,
+      #d1d4d6 50%,
+      #bcc0c3 75%,
+      #d8dadc 100%
+    );
+}
+
+.container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+/* Studio navigation */
+
+header {
+  border-bottom: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.header-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding-top: 24px;
+  padding-bottom: 24px;
+}
+
+.brand {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-decoration: none;
+  color: var(--graphite);
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+nav a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 14px;
+}
+
+nav a:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+/* Product introduction */
+
+.hero {
+  text-align: center;
+  padding: 90px 0 72px;
+}
+
+.app-icon {
+  width: 112px;
+  height: 112px;
+  border-radius: 25%;
+  margin-bottom: 24px;
+  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.15);
+}
+
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 18px;
+}
+
+h1 {
+  font-size: clamp(44px, 8vw, 80px);
+  line-height: 1.1;
+  letter-spacing: -2px;
+  margin: 0 0 16px;
+}
+
+.tagline {
+  font-size: clamp(20px, 4vw, 28px);
+  color: var(--graphite);
+  font-weight: 500;
+  margin: 0 0 28px;
+}
+
+.hero-description {
+  max-width: 650px;
+  margin: 0 auto 28px;
+  font-size: 18px;
+  color: var(--muted);
+}
+
+.status {
+  display: inline-block;
+  background: var(--graphite);
+  color: #f1f2f3;
+  border-radius: 4px;
+  padding: 10px 20px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+/* Cyan and pink instrumentation accents */
+
+.accent-line {
+  height: 2px;
+  border: 0;
+  background: linear-gradient(
+    to right,
+    var(--cyan),
+    var(--cyan) 48%,
+    var(--pink) 52%,
+    var(--pink)
+  );
+  margin: 0;
+}
+
+.hero .accent-line {
+  max-width: 280px;
+  margin: 28px auto;
+}
+
+/* Content sections */
+
+section {
+  padding: 64px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+h2 {
+  font-size: 28px;
+  letter-spacing: -0.5px;
+  margin: 0 0 24px;
+}
+
+h3 {
+  font-size: 21px;
+  margin: 0 0 12px;
+}
+
+.section-intro {
+  max-width: 680px;
+  color: var(--muted);
+  margin-bottom: 30px;
+}
+
+/* Compose / Feel / Export */
+
+.workflow-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.workflow-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--cyan);
+  border-radius: 5px;
+  padding: 28px;
+}
+
+.workflow-card:nth-child(2) {
+  border-top-color: var(--pink);
+}
+
+.workflow-card:nth-child(3) {
+  border-top-color: var(--graphite);
+}
+
+.step-number {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--muted);
+  margin-bottom: 16px;
+}
+
+.workflow-card p {
+  color: var(--muted);
+  margin: 0;
+}
+
+/* Application screenshots */
+
+.screenshot-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 32px;
+}
+
+.screenshot-grid figure {
+  margin: 0;
+  text-align: center;
+}
+
+.screenshot-grid img {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  margin: 0 auto;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+figcaption {
+  margin-top: 16px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* Technical details */
+
+.specifications {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 24px 28px;
+}
+
+.specifications dt {
+  font-weight: 700;
+}
+
+.specifications dd {
+  margin: 0 0 18px;
+  color: var(--muted);
+}
+
+.specifications dd:last-child {
+  margin-bottom: 0;
+}
+
+/* Links and support */
+
+.text-link {
+  color: var(--graphite);
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 2px solid var(--cyan);
+  padding-bottom: 2px;
+}
+
+.text-link:hover {
+  border-bottom-color: var(--pink);
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--graphite);
+  outline-offset: 4px;
+}
+
+/* Privacy policy */
+
+.legal-content {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 64px 0;
+}
+
+.legal-content h1 {
+  font-size: clamp(32px, 5vw, 48px);
+}
+
+.legal-content h2 {
+  font-size: 23px;
+  margin: 36px 0 12px;
+}
+
+.legal-content p,
+.legal-content li {
+  color: var(--text);
+}
+
+.legal-content a {
+  color: var(--graphite);
+}
+
+/* Studio footer */
+
+footer {
+  padding: 36px 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.footer-inner {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+footer a {
+  color: var(--graphite);
+}
+
+/* Responsive layout */
+
+@media (max-width: 650px) {
+  .header-inner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .hero {
+    padding: 60px 0 48px;
+  }
+
+  section {
+    padding: 44px 0;
+  }
+
+  .workflow-grid,
+  .screenshot-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .workflow-card {
+    padding: 24px;
+  }
+
+  .legal-content {
+    padding: 44px 0;
+  }
+}
